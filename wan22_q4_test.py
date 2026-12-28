@@ -1,4 +1,4 @@
-import os,sys,subprocess,json,time,urllib.request,zipfile,uuid,requests,urllib.parse
+﻿import os,sys,subprocess,json,time,urllib.request,zipfile,uuid,requests,urllib.parse
 from pathlib import Path
 from google.colab import files
 
@@ -42,10 +42,15 @@ dl('Kijai/WanVideo_comfy','Lightx2v/Lightx2v_I2V_14B_480p_cfg_step_distill_rank6
 workflow_path=ROOT/'workflow.json'
 urllib.request.urlretrieve('https://raw.githubusercontent.com/kelvinweijun/wan-2.2-animate-comfyui-kaggle/main/WAN2.2%20Animate%2012GB-VRAM-API.json',workflow_path)
 
-print('Upload ZIP with reference video + character photo.')
-up=files.upload()
-assert len(up)==1
-zip_name=next(iter(up))
+input_zip=os.environ.get('VIRAL_INPUT_ZIP','')
+if input_zip:
+    zip_name=input_zip
+    print('Using Drive input:',zip_name)
+else:
+    print('Upload ZIP with reference video + character photo.')
+    up=files.upload()
+    assert len(up)==1
+    zip_name=next(iter(up))
 input_dir=ROOT/'inputs'; input_dir.mkdir(exist_ok=True)
 with zipfile.ZipFile(zip_name) as z: z.extractall(input_dir)
 video_files=list(input_dir.rglob('*.mov'))+list(input_dir.rglob('*.mp4'))
@@ -125,3 +130,4 @@ for nid,out in hist.get('outputs',{}).items():
 print('OUTPUTS',files_out)
 for p in files_out:
     files.download(p)
+
